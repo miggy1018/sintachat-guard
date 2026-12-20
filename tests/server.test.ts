@@ -148,3 +148,13 @@ describe("browser family", () => {
     expect(browserFamily("anything", true)).toBe("brave");
   });
 });
+
+import { engine } from "../src/browser/signals";
+describe("engine", () => {
+  it("picks the private-window test by engine, not brand", () => {
+    expect(engine("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36")).toBe("chromium");
+    expect(engine("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1")).toBe("webkit");
+    expect(engine("Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0")).toBe("gecko");
+    expect(engine("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15")).toBe("webkit");
+  });
+});
