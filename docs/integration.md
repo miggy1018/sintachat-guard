@@ -20,6 +20,28 @@ This repo holds the guard's own code. SintaChat uses it in these places, one pla
 - **Card:** `dangerLevel({ banned, connection, guard })`. It sorts the possible-evader list and
   never bans by itself. Admins and moderators only.
 
+## Profanity filter
+
+The same filter SintaChat runs today (`apps/server/src/lib/moderation/profanity.ts`), moved here
+with its word list unchanged, so it can be kept and tested in one place.
+
+- **Nicknames** (the matchmaker's `/nickname-check`, saving a profile):
+  `screenNickname(this.ctx.storage, session, nickname)`. Every tier is refused with a warning and
+  counts a strike; the third inside a day comes back with `suspend` (1 hour). Check `restricted`
+  first, so someone already suspended is told so and nothing is counted. Usernames and typed
+  interests use `profanityInNickname` alone, with no strike.
+- **Chat room** (`do/conversation.ts`):
+  `screenChatMessage(this.ctx.storage, session, text, "chatroom", { isAdmin })`. Low and Medium
+  are blocked; High warns, and the third High in the conversation comes back with `suspend`
+  (24 hours). Then `suspendForProfanity(env.DB, session, suspend.minutes, suspend.reason)` and
+  end the conversation as `"suspended"`.
+- **Table for 4** (`do/table.ts`): the same call with `"table"`. On `suspend`, suspend, push
+  `restricted` to their sockets and free the seat.
+- **Loudspeaker:** `profanityInAnnouncement`, the strictest reading, with no strike.
+- Send the refusal back as the frame's ack (`ok`, `reason`, `tier`, `strikes`, `limit`,
+  `suspended`, `error`), the shape the web app reads today; leave out `suspend`.
+- Tallies stay in each Durable Object's storage; only a suspension writes to D1.
+
 ## Before launch
 
 - The privacy policy describes the stable print, detail print, time zone and the private-window
