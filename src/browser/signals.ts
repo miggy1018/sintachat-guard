@@ -38,7 +38,7 @@ async function chromiumPrivate(): Promise<PrivateGuess> {
     const probe = db.transaction("s", "readwrite", { durability: "strict" });
     const honored = probe.durability === "strict";
     probe.abort();
-    if (!honored) { cleanUp(); return "unknown" }
+    if (!honored) return "unknown";
 
     const payload = new Uint8Array(16384);
     // One save at a time, so the engine can't batch the strict ones together.

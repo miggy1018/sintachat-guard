@@ -12,5 +12,5 @@ await build({
   minify: true,
   outfile: new URL("kit.js", dist).pathname.replace(/^\/([A-Za-z]:)/, "$1"),
 });
-fs.copyFileSync(new URL("../test-kit/index.html", import.meta.url), new URL("index.html", dist));
+for (const file of ["index.html", "_headers"]) fs.copyFileSync(new URL(`../test-kit/${file}`, import.meta.url), new URL(file, dist));
 console.log("test-kit/dist ready");

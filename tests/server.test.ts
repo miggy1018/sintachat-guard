@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   connectionCheck, dangerLevel, indexLists, loadLists, forgetLists, parseAddresses, parseAsns,
-  parseGuard, parseKeywords, refreshLists, zoneCheck, cleanZone, LIST_SOURCES, LISTS_KEY, type Lists,
+  parseGuard, parseKeywords, matchesKeywords, refreshLists, zoneCheck, cleanZone, LIST_SOURCES, LISTS_KEY, type Lists,
 } from "../src/server/index";
 import { browserFamily } from "../src/browser/readings";
 import { guardHeader } from "../src/browser/prints";
+import { engine } from "../src/browser/signals";
 
 const lists: Lists = {
   builtAt: "2026-12-21T00:00:00.000Z",
@@ -32,7 +33,7 @@ describe("lists", () => {
     expect(parseAsns("AS9009 # M247, GB (NordVPN)\nAS20448 # x\n# only a comment\nnot an asn\nAS9009")).toEqual([9009, 20448]);
   });
   it("reads keywords and addresses", () => {
-    expect(parseKeywords("NordVPN\nvpn # x\nab\n")).toEqual(["nordvpn", "vpn"]);
+    expect(parseKeywords("NordVPN\nvpn # x\nab\n-zz\n")).toEqual(["nordvpn", "vpn"]);
     expect(parseAddresses("171.25.193.25\n2001:DB8::1\n<html>\n")).toEqual(["171.25.193.25", "2001:db8::1"]);
   });
   it("keeps the last good list when a download fails or comes back short", async () => {
@@ -149,12 +150,29 @@ describe("browser family", () => {
   });
 });
 
-import { engine } from "../src/browser/signals";
 describe("engine", () => {
   it("picks the private-window test by engine, not brand", () => {
     expect(engine("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36")).toBe("chromium");
     expect(engine("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1")).toBe("webkit");
     expect(engine("Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0")).toBe("gecko");
     expect(engine("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15")).toBe("webkit");
+  });
+});
+
+describe("keywords", () => {
+  it("matches the start of a word, honors exclusions", () => {
+    const words = parseKeywords("# note\nHost\nVPN\n-hostel\n");
+    expect(words).toEqual(["host", "vpn", "-hostel"]);
+    expect(matchesKeywords("Hostinger International", words)).toBe(true);
+    expect(matchesKeywords("Ghost Networks", words)).toBe(false);
+    expect(matchesKeywords("Hostel Wi-Fi Co", words)).toBe(false);
+    expect(matchesKeywords("Globe Telecom Inc.", words)).toBe(false);
+    expect(matchesKeywords("", words)).toBe(false);
+  });
+});
+
+describe("X-Guard header, broken input", () => {
+  it("leaves a bad time zone empty instead of throwing", () => {
+    expect(parseGuard("v1;s=;d=;tz=%E0%A4%A;p=1;a=0")).toMatchObject({ timeZone: "", privateWindow: "likely" });
   });
 });

@@ -1,0 +1,6 @@
+{
+  // The kit runs in a browser: browser types only, without Cloudflare's server ones.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": ["kit.ts", "../src/browser"]
+}

@@ -55,9 +55,24 @@ export function parseAsns(text: string): number[] {
   return [...out];
 }
 
-/** One keyword per line, matched later against Cloudflare's asOrganization. */
+/**
+ * One keyword per line, matched later against the start of a word in Cloudflare's asOrganization.
+ * A line starting with "-" excludes a network in X4BNet's own build; it is kept with its "-" so
+ * the match can honor it. (miggy, 2026-12-21)
+ */
 export function parseKeywords(text: string): string[] {
-  return [...new Set(lines(text).map((line) => line.toLowerCase()).filter((word) => word.length >= 3))];
+  return [...new Set(lines(text).map((line) => line.toLowerCase()).filter((word) => word.replace(/^-/, "").length >= 3))];
+}
+
+const escape = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** True when a keyword starts a word in the name and no "-" keyword does. */
+export function matchesKeywords(name: string, keywords: string[]): boolean {
+  const text = name.toLowerCase();
+  if (!text) return false;
+  const at = (word: string) => new RegExp(`(?:^|[^a-z0-9])${escape(word)}`).test(text);
+  const excluded = keywords.some((word) => word.startsWith("-") && at(word.slice(1)));
+  return !excluded && keywords.some((word) => !word.startsWith("-") && at(word));
 }
 
 /** One address per line. */
@@ -114,6 +129,7 @@ export async function refreshLists(bucket: Bucket, fetcher: typeof fetch = fetch
     torExits: keep(torExits, parseAddresses, 100, previous?.torExits),
   };
   await bucket.put(LISTS_KEY, JSON.stringify(lists), { httpMetadata: { contentType: "application/json" } });
+  cached = { index: indexLists(lists), at: Date.now() };
   return lists;
 }
 

@@ -20,6 +20,7 @@ export type GuardCodes = {
 
 export const NO_GUARD: GuardCodes = { stable: "", detail: "", timeZone: "", privateWindow: "unknown", automation: false };
 
+const decoded = (value: string) => { try { return decodeURIComponent(value) } catch { return "" } };
 const hex32 = (value: string | undefined) => (/^[0-9a-f]{32}$/.test(value || "") ? (value as string) : "");
 
 export function parseGuard(value: string | null | undefined): GuardCodes {
@@ -34,7 +35,7 @@ export function parseGuard(value: string | null | undefined): GuardCodes {
   return {
     stable: hex32(fields.get("s")),
     detail: hex32(fields.get("d")),
-    timeZone: cleanZone(decodeURIComponent(fields.get("tz") || "")),
+    timeZone: cleanZone(decoded(fields.get("tz") || "")),
     privateWindow: p === "1" ? "likely" : p === "0" ? "unlikely" : "unknown",
     automation: fields.get("a") === "1",
   };

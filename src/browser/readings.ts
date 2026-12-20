@@ -51,12 +51,18 @@ export function graphics(): string {
   }
 }
 
-/** How the processor writes a NaN and rounds a few floats: ARM and x86 differ. */
+/**
+ * How the processor writes a NaN it made itself: x86 sets the sign bit, ARM doesn't. The NaN has
+ * to come from arithmetic done at run time: a NaN written in the code is the same everywhere,
+ * which is why the first version of this test read alike on every device. (miggy, 2026-12-21)
+ */
 export function floatTest(): string {
   try {
-    const nan = new Uint8Array(new Float32Array([NaN]).buffer);
-    const tiny = new Float32Array([1e-45, 3.4e38 * 10, -0]);
-    return [Array.from(nan).join(","), Array.from(new Uint8Array(tiny.buffer)).join(",")].join("|");
+    const value = new Float32Array(1);
+    const bytes = new Uint8Array(value.buffer);
+    value[0] = Infinity;
+    value[0] = (value[0] ?? 0) - (value[0] ?? 0);
+    return String(bytes[3]);
   } catch {
     return "";
   }

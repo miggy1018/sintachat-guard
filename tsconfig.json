@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true
   },
-  "include": ["src", "tests", "test-kit/*.ts"]
+  "include": ["src", "tests"]
 }

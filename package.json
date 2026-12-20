@@ -10,7 +10,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test-kit",
     "zones": "node scripts/build-zones.mjs",
     "kit": "node scripts/build-kit.mjs",
     "check": "npm run typecheck && npm test"
