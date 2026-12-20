@@ -1,0 +1,7 @@
+// The test kit as static files on Cloudflare (free: no Worker code runs). Deploy only when the
+// team is ready to test on phones: npm run kit, then npx wrangler deploy -c test-kit/wrangler.jsonc
+{
+  "name": "sintachat-guard-kit",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

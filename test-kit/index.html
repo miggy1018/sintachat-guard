@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Guard Test Kit</title>
+<style>
+  :root { --brand: #920022; --ink: #1d1416; --muted: #6b5d61; --line: #eadfe2; --ground: #fff; --same: #1d6b3a; --changed: #a0001f; --on-brand: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --brand: #ff4772; --ink: #f4ecee; --muted: #b9a9ad; --line: #3a2a2f; --ground: #120d0f; --same: #6fd396; --changed: #ff7b93; --on-brand: #1d1416; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { color: var(--brand); font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; }
+  p { margin: 8px 0; }
+  .muted, .hint { color: var(--muted); font-size: 14px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 16px 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; }
+  code, .code { font-family: ui-monospace, Consolas, monospace; color: var(--brand); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; white-space: nowrap; }
+  td.value { word-break: break-all; }
+  td.ms, td.group { color: var(--muted); white-space: nowrap; }
+  td.same { color: var(--same); font-weight: 600; }
+  td.changed { color: var(--changed); font-weight: 600; }
+  .error { color: var(--changed); }
+  button { display: block; margin: 16px auto; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--brand); color: var(--on-brand); font: 600 16px system-ui, sans-serif; touch-action: manipulation; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  textarea { width: 100%; min-height: 96px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: 16px ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Guard Test Kit</h1>
+  <p class="muted">Step 1 of sintachat-guard. Nothing on this page is sent anywhere.</p>
+  <p id="status">Working out the prints…</p>
+  <div id="app" hidden>
+    <dl>
+      <dt>Browser</dt><dd id="browser"></dd>
+      <dt>Private window</dt><dd id="private"></dd>
+      <dt>Automation</dt><dd id="automation"></dd>
+      <dt>Today's print</dt><dd class="code" id="legacy"></dd>
+      <dt>Stable print</dt><dd class="code" id="stable"></dd>
+      <dt>Detail print</dt><dd class="code" id="detail"></dd>
+      <dt>Took</dt><dd id="time"></dd>
+    </dl>
+    <button id="copy" type="button">Copy Result</button>
+    <textarea id="mine" hidden readonly aria-label="Your result"></textarea>
+
+    <h2>Compare</h2>
+    <p class="hint">Copy the result in a normal window, open this page in a private window on the same phone, and paste it here. Or paste a result from someone else's phone.</p>
+    <textarea id="other" aria-label="Paste a result"></textarea>
+    <button id="compare" type="button">Compare</button>
+    <div id="diff" aria-live="polite"></div>
+
+    <h2>Every Reading</h2>
+    <table><tbody id="readings"></tbody></table>
+  </div>
+</main>
+<script type="module" src="kit.js"></script>
+</body>
+</html>
